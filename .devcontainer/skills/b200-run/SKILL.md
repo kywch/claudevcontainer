@@ -1,6 +1,6 @@
 ---
 name: b200-run
-description: Run a training/eval/profiling job on the `b200` host end to end — sync the repo, pause whatever GPU co-tenants are running (usually vLLM + an ARC-AGI benchmark, but the set changes), launch, poll in-turn, copy checkpoints back, eval, and always restore the paused services. Use when the user asks to train, eval, or profile "on b200", or to pause/restart b200 vllm or arc agi, or to hold/reserve N GB of VRAM on b200.
+description: Run a training/eval/profiling job on the `b200` host end to end — sync the repo, pause whatever GPU co-tenants are running (usually vLLM + an ARC-AGI benchmark, but the set changes), launch, watch, copy checkpoints back, eval, and always restore the paused services. Use when the user asks to train, eval, or profile "on b200", or to pause/restart b200 vllm or arc agi, or to hold/reserve N GB of VRAM on b200.
 ---
 
 # B200 run
@@ -8,6 +8,8 @@ description: Run a training/eval/profiling job on the `b200` host end to end —
 Host `b200` (ssh alias). Shared root `R=/NHNHOME/WORKSPACE/26motir001_F`. GPU lock `$R/.b200-gpu.lock` — every GPU job runs under `flock -n` on it.
 
 Use the user's command, envs, and run dir. Use the existing launch/eval scripts; don't write a harness. Run each step as a plain ssh one-liner.
+
+Keep ssh output out of the main agent. Hand steps 1–3 to one subagent and steps 5–6 to another (balanced model such as Sonnet, not the cheapest: restore touches shared services). Each returns the step-3 or step-7 summary only. The main agent runs step 4 and makes the decisions: kill, retry, or leave services down.
 
 ## 1. Sync
 
@@ -50,14 +52,14 @@ Release the VRAM hold first, if there is one.
 ssh b200 'R=/NHNHOME/WORKSPACE/26motir001_F; cd $R/<repo>-<sha> && setsid nohup bash -c "flock -n $R/.b200-gpu.lock <cmd>; echo \$? > <run>/run.exit" > <run>/run.log 2>&1 < /dev/null & echo $!'
 ```
 
-Always detached like this, never as a subagent's child — the job must outlive the turn and the agent. Report the PID, log path, and ETA once.
+Always detached with `setsid nohup` like this, so the job outlives the turn and whichever agent (main or subagent) launched it. Report the PID, log path, and ETA once.
 
 ## 4. Watch
 
 Check `ps -p`, `tail run.log`, and `run.exit`. Speak up only for: done, nonzero exit, NaN/inf or a traceback in the log, or no log progress across 2 checks. Don't send progress updates in between.
 
 - Claude Code: use `Monitor` with a shell loop (every 3 min) that prints a line only on those events. Never `ScheduleWakeup` — it fires late.
-- Codex/others: poll in-turn every 10–15 min.
+- Codex/others: poll every 10–15 min, printing only those events.
 
 ## 5. Copy back and eval
 
