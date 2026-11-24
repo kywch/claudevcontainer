@@ -33,7 +33,7 @@ Format: `<module>: <Imperative summary>`, ≤ ~70 chars.
 - `<module>` pinpoints the unit the PR works on, so titles stay scannable in monorepo-like repos. Pick, in order:
   1. A name recent merged titles already use for these paths (`bundle-fact`), unless it is coarser than step 2 gives (`dag` for one DAG).
   2. Else the deepest meaningful unit (package, service, DAG, skill, CLI) holding the changes, ignoring tests, lockfiles, and generated files. The unit's own tests, docs, and config ride along.
-  3. Write its short name, not a path: `ship` for `.devcontainer/skills/ship/`, `ckid` for `examples/checkpoint-content-id-v1/`. Add one parent only if the name repeats in the repo (`dags/utils`).
+  3. Write its short name, not a path: `whip` for `.devcontainer/skills/whip/`, `ckid` for `examples/checkpoint-content-id-v1/`. Add one parent only if the name repeats in the repo (`dags/utils`).
 - Unit is the repo's main package: name the subsystem or feature instead (`amp`, `env`). Root/config-only: `ci`, `deps`, `docs`, `devcontainer`.
 - Two units: `a, b: ...`, more non-test lines first. Three or more: their shared parent if it is still a unit (`exp_track`), else suggest splitting.
 - Keep the repo's module syntax (`[bundle-fact] ...` if titles use brackets). Mixed styles: use the most common one in the last 10 merged titles; on a tie, `module:`. In Korean titles the module and code identifiers stay untranslated: `[bundle-fact] 활성 HF 선언을 보존한다`.

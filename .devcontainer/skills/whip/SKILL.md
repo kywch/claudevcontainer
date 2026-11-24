@@ -1,6 +1,6 @@
 ---
-name: ship
-description: Orchestrate a coding task end to end — implement with a subagent, verify with an independent other-vendor reviewer (with arch-review), loop on findings, trim tests, then stop before commit with a prepared commit message. Mutation-checked test trimming is opt-in (--trim, or the user says "trim tests", also after a ship run). Use when the user invokes /ship or $ship, or asks to "implement then verify", "use subagent to implement/fix, then independently verify", or "edit, then review". Not for running a project's build command. Flags --plan, --scratch, --verifier=other|codex|claude, --rounds=N, --trim, --branch=NAME, --no-branch. Never commits.
+name: whip
+description: Orchestrate a coding task end to end — implement with a subagent, verify with an independent other-vendor reviewer (with arch-review), loop on findings, trim tests, then stop before commit with a prepared commit message. Mutation-checked test trimming is opt-in (--trim, or the user says "trim tests", also after a whip run). Use when the user invokes /whip or $whip, or asks to "implement then verify", "use subagent to implement/fix, then independently verify", or "edit, then review". Not for running a project's build command. Flags --plan, --scratch, --verifier=other|codex|claude, --rounds=N, --trim, --branch=NAME, --no-branch. Never commits.
 effort: medium
 ---
 
@@ -60,7 +60,7 @@ Keep the delegate; fix rounds go back to it.
 
 ## 2. Verify
 
-Write the brief to `mktemp /tmp/ship-verify-XXXXXX.md`: task, acceptance criteria, BASE, task-owned paths, and the instruction to read `<abs skills-dir>/arch-review/SKILL.md` and apply it in `--mode=bug` to those paths (skip for docs/config-only diffs). Required output:
+Write the brief to `mktemp /tmp/whip-verify-XXXXXX.md`: task, acceptance criteria, BASE, task-owned paths, and the instruction to read `<abs skills-dir>/arch-review/SKILL.md` and apply it in `--mode=bug` to those paths (skip for docs/config-only diffs). Required output:
 
 ```text
 VERDICT: PASS | FAIL
@@ -84,12 +84,12 @@ For each test added or changed since BASE: delete or merge it if it mirrors the 
 
 ## 5. Mutation-checked trim (opt-in)
 
-Only with `--trim` or when the user says "trim tests". Outside a ship run, use the current branch's merge-base with the default branch as BASE, run this step, then step 6 scoped to the test changes, and report the Mutation/Tests lines.
+Only with `--trim` or when the user says "trim tests". Outside a whip run, use the current branch's merge-base with the default branch as BASE, run this step, then step 6 scoped to the test changes, and report the Mutation/Tests lines.
 
 Scope: tests added since BASE plus the test files of modules the branch changed. Delegate (default tier, ponytail brief); edit tests in the real tree, run mutants in a scratch copy:
 
 ```bash
-SCRATCH=$(mktemp -d /tmp/ship-mut-XXXXXX) && echo "$SCRATCH"   # shell state does not persist: note the path
+SCRATCH=$(mktemp -d /tmp/whip-mut-XXXXXX) && echo "$SCRATCH"   # shell state does not persist: note the path
 REF=$(git stash create) &&               # empty on a clean tree
 git worktree add --detach "$SCRATCH" "${REF:-HEAD}" &&
 git ls-files --others --exclude-standard -z | rsync -a --from0 --files-from=- ./ "$SCRATCH"/
@@ -126,4 +126,4 @@ Note: <devpod-rebuild needed | follow-ups | none>
 Commit: git add -A -- <paths> && git diff --cached --name-only && git commit -F <msg-file>
 ```
 
-List only task-owned paths as `git status --porcelain` shows them; if anything else ends up staged, stop and ask. Write `<msg-file>` (`mktemp /tmp/ship-commit-XXXXXX.txt`): imperative subject ≤72 chars, blank line, the Plan/Verify/Mutation/Tests lines, and any required attribution trailer. On "commit", re-check `git status`, then use exactly this file and these paths.
+List only task-owned paths as `git status --porcelain` shows them; if anything else ends up staged, stop and ask. Write `<msg-file>` (`mktemp /tmp/whip-commit-XXXXXX.txt`): imperative subject ≤72 chars, blank line, the Plan/Verify/Mutation/Tests lines, and any required attribution trailer. On "commit", re-check `git status`, then use exactly this file and these paths.

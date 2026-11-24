@@ -39,7 +39,7 @@ Score to one decimal with 3 evidence bullets, and the change vs last week.
 
 Rule missing → propose adding it. Rule exists but was violated → propose sharper wording, moving it to the skill that was active, or a hook — never a duplicate rule.
 
-**Missed opportunities** — repeated manual chains an existing skill already covers (e.g. implement → verify → commit by hand instead of `ship`); subagents left on `inherit` where a cheaper tier fits; chores done by hand more than once.
+**Missed opportunities** — repeated manual chains an existing skill already covers (e.g. implement → verify → commit by hand instead of `whip`); subagents left on `inherit` where a cheaper tier fits; chores done by hand more than once.
 
 **Last week's experiment** — tried or not, and what the sessions show.
 
