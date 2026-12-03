@@ -74,6 +74,7 @@ services:
       - codex-home:/home/agent/.codex
       - gemini-home:/home/agent/.gemini
       - gh-config:/home/agent/.config/gh
+      - docker-config:/home/agent/.docker-clean
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
       ARCHON_HOME: /workspace/.archon
@@ -91,3 +92,4 @@ volumes:
   codex-home:
   gemini-home:
   gh-config:
+  docker-config:

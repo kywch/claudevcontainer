@@ -22,6 +22,7 @@ sudo chown -R agent:agent "$AGENT_HOME/.config/gh" 2>/dev/null || true
 # Cursor's config/auth live under ~/.config/cursor, separate from ~/.cursor
 # (which the TOOLS loop above already covers) — needs its own chown.
 sudo chown -R agent:agent "$AGENT_HOME/.config/cursor" 2>/dev/null || true
+sudo chown -R agent:agent "$AGENT_HOME/.docker-clean" 2>/dev/null || true
 sudo chown -R agent:agent "$AGENT_HOME/.ssh" 2>/dev/null || true
 # Remote editor servers sometimes self-bootstrap as root on first connect,
 # leaving agent unreadable extension indexes behind and crashing the remote EH.
@@ -170,31 +171,30 @@ import_ssh_dir() {
 
 import_ssh_dir /mnt/host-ssh "$AGENT_HOME/.ssh"
 
-# 4. Docker config isolation from DevPod credential injection.
-#    DOCKER_CONFIG points to ~/.docker-clean (set in Dockerfile ENV).
-#    DevPod rewrites ~/.docker/config.json on attach/reconnect — we don't
-#    care because Docker reads from $DOCKER_CONFIG instead. Seed the clean
-#    config dir on first boot; migrate any existing auths from ~/.docker.
+# 4. Docker config hygiene. DevPod's agent honours $DOCKER_CONFIG, so it
+#    injects `credsStore: devpod` here too (breaks `docker push`). The real fix
+#    is host-side: SSH_INJECT_DOCKER_CREDENTIALS=false (devpod-rebuild.sh sets
+#    it). As a fallback, strip the helper on every boot. ~/.docker-clean is a
+#    volume, so `docker login` persists across rebuilds.
 docker_clean="${DOCKER_CONFIG:-$AGENT_HOME/.docker-clean}"
 mkdir -p "$docker_clean"
-if [ ! -f "$docker_clean/config.json" ]; then
-  if [ -f "$AGENT_HOME/.docker/config.json" ] && command -v jq >/dev/null 2>&1; then
-    # Copy existing config but strip DevPod helpers
-    jq '
-      if .credsStore == "devpod" then del(.credsStore) else . end
-      | if (.credHelpers? | type) == "object" then
-          .credHelpers |= with_entries(select(.value != "devpod"))
-        else . end
-      | if ((.credHelpers? | type) == "object" and (.credHelpers | length) == 0) then
-          del(.credHelpers)
-        else . end
-    ' "$AGENT_HOME/.docker/config.json" > "$docker_clean/config.json" 2>/dev/null \
-      || echo '{}' > "$docker_clean/config.json"
-  else
-    echo '{}' > "$docker_clean/config.json"
+[ -s "$docker_clean/config.json" ] || echo '{}' > "$docker_clean/config.json"
+if command -v jq >/dev/null 2>&1; then
+  tmp="$(mktemp)"
+  if jq '
+    if .credsStore == "devpod" then del(.credsStore) else . end
+    | if (.credHelpers? | type) == "object" then
+        .credHelpers |= with_entries(select(.value != "devpod"))
+      else . end
+    | if ((.credHelpers? | type) == "object" and (.credHelpers | length) == 0) then
+        del(.credHelpers)
+      else . end
+  ' "$docker_clean/config.json" > "$tmp" 2>/dev/null; then
+    cat "$tmp" > "$docker_clean/config.json"
   fi
-  chmod 600 "$docker_clean/config.json"
+  rm -f "$tmp"
 fi
+chmod 600 "$docker_clean/config.json"
 
 # 5. Align docker group GID with host's /var/run/docker.sock (varies per host).
 #    New docker execs re-read /etc/group, so interactive shells pick up the

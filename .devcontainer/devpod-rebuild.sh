@@ -121,6 +121,11 @@ fi
 
 devpod provider use "$provider" >/dev/null
 
+# DevPod otherwise injects `credsStore: devpod` into the container's Docker
+# config on every attach, which breaks `docker push`. Log in inside the
+# container instead (persisted in the docker-config volume).
+devpod context set-options -o SSH_INJECT_DOCKER_CREDENTIALS=false >/dev/null
+
 workspace_exists=false
 if devpod list | sed $'s/\x1b\\[[0-9;]*m//g' | awk 'NR > 2 {print $1}' | grep -Fxq "$workspace_id"; then
   workspace_exists=true

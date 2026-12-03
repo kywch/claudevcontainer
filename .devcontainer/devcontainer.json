@@ -52,6 +52,7 @@
     "source=cursor-config-${devcontainerId},target=/home/agent/.config/cursor,type=volume",
     // No host import for gh — run `gh auth login` once inside; the token persists here across rebuilds.
     "source=gh-config-${devcontainerId},target=/home/agent/.config/gh,type=volume",
+    "source=docker-config-${devcontainerId},target=/home/agent/.docker-clean,type=volume",
 
     // Read-only sources for first-boot auth import into the volumes above; safe if empty.
     "source=${localEnv:HOME}/.claude,target=/mnt/host-claude,type=bind,readonly",
