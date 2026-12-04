@@ -1,11 +1,7 @@
----
-name: b200-run
-description: Run a training/eval/profiling job on the `b200` host end to end — sync the repo, pause whatever GPU co-tenants are running (usually vLLM + an ARC-AGI benchmark, but the set changes), launch, watch, copy checkpoints back, eval, and always restore the paused services. Use when the user asks to train, eval, or profile "on b200", or to pause/restart b200 vllm or arc agi, or to hold/reserve N GB of VRAM on b200.
----
 
 # B200 run
 
-Host `b200` (ssh alias). Shared root `R=/NHNHOME/WORKSPACE/26motir001_F`. GPU lock `$R/.b200-gpu.lock` — every GPU job runs under `flock -n` on it.
+Host, `R` and the GPU lock are defined in SKILL.md. Every direct GPU job here runs under `flock -n` on the lock (fail fast). Queued experiment chains use blocking `flock`; see `exp.md`. For variants/arms or runs queued behind others, use `exp.md` trees instead of the step 1 checkout.
 
 Use the user's command, envs, and run dir. Use the existing launch/eval scripts; don't write a harness. Run each step as a plain ssh one-liner.
 
