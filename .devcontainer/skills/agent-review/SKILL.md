@@ -1,10 +1,13 @@
 ---
 name: agent-review
-description: Weekly review of how the user works with Claude Code and Codex — score against the eight levels of AI adoption, mine repeated corrections into proposed rule/skill diffs, flag missed delegation opportunities, pick one experiment for next week, and list disk cleanup opportunities. Report-only; proposals are applied only after explicit approval. Use when the user asks for an agent review, weekly review, lessons, or "what level am I".
+description: Review how the user works with Claude Code and Codex, or run GitHub Review for their open issues, PRs, assignments, and review requests. Use for agent reviews, weekly lessons, AI adoption levels, or the GitHub Review digest. Report-only; proposals require approval.
 effort: medium
 ---
 
 # Agent Review
+
+For GitHub backlog or PR triage, follow [GitHub Review](github-review.md).
+For the agent-work review, continue below.
 
 Read-only coach. Evidence from the user's own sessions, never generic advice. Do not edit any config or skill during the review.
 
