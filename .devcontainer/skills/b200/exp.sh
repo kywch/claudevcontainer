@@ -61,7 +61,7 @@ launchers)
   ;;
 verify)
   name=${1:?name}; shift; H=$E/$name; T=$H/tree
-  base=$(sed -n 's/.*"base":"\([^"]*\)".*/\1/p' "$H/exp.json")
+  base=$(sed -n 's/.*"base": *"\([^"]*\)".*/\1/p' "$H/exp.json")  # tolerate json.dump spacing
   ! has hook_verify || (cd "$T" && hook_verify "$T" "$@")
   echo "absolute links leaving this tree:"
   eval "find \"\$T\" -xdev -type l -lname '/*' ! -lname \"\$T/*\" $(notpaths "${LINK_EXCLUDES[@]}") -printf '%h -> %l\n'" \
