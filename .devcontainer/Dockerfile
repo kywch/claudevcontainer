@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   git lfs install --system && \
   apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# CUDA compiler matching the project's PyTorch cu128 build. Install only the
+# CUDA compiler matching the project's PyTorch cu130 build. Install only the
 # versioned NVCC toolchain package; the host driver is injected at runtime.
 ARG CUDA_KEYRING_VERSION=1.1-1
 RUN curl -fsSL \
@@ -23,10 +23,10 @@ RUN curl -fsSL \
   dpkg -i /tmp/cuda-keyring.deb && \
   rm /tmp/cuda-keyring.deb && \
   apt-get update && \
-  apt-get install -y --no-install-recommends cuda-nvcc-12-8 && \
+  apt-get install -y --no-install-recommends cuda-nvcc-13-0 && \
   apt-get clean && rm -rf /var/lib/apt/lists/*
 
-ENV CUDA_HOME=/usr/local/cuda-12.8
+ENV CUDA_HOME=/usr/local/cuda-13.0
 ENV PATH="${CUDA_HOME}/bin:${PATH}"
 
 # Rename the pre-existing node user to agent (UID 1000 preserved)
